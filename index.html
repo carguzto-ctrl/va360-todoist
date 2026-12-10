@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Lista de tareas por proyectos, colores y fechas límite.">
+  <title>Al día</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312352c'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='%23a9dcc8' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="js/core.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <svg hidden>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></symbol>
+    <symbol id="i-star" viewBox="0 0 16 16"><path d="M8 1.8l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.4l-3.9 2.2.9-4.3-3.2-3 4.3-.5z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 16 16"><path d="M3 13l.7-3L11 2.7l2.3 2.3L6 12.3z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></symbol>
+  </svg>
+
+  <aside class="side" id="side">
+    <h1 class="brand">Al día</h1>
+    <nav class="nav" id="views" aria-label="Vistas"></nav>
+    <div class="side-head">
+      <h2 id="projects-title">Proyectos</h2>
+      <button type="button" class="icon-btn" id="new-project" aria-label="Nuevo proyecto" title="Nuevo proyecto"><svg class="i"><use href="#i-plus"/></svg></button>
+    </div>
+    <nav class="nav" id="projects" aria-labelledby="projects-title"></nav>
+    <div class="side-foot">
+      <button type="button" id="export">Exportar copia</button>
+      <button type="button" id="import">Importar copia</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <p class="problem" id="problem" role="alert" hidden></p>
+
+    <header class="head">
+      <button type="button" class="icon-btn menu" id="menu" aria-label="Abrir menú" aria-controls="side" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
+      <h2 class="title" id="title"></h2>
+      <button type="button" class="icon-btn" id="edit-project" aria-label="Editar proyecto" title="Editar proyecto" hidden><svg class="i"><use href="#i-pencil"/></svg></button>
+      <label class="search">
+        <svg class="i"><use href="#i-search"/></svg>
+        <input type="search" id="search" placeholder="Buscar" aria-label="Buscar tareas" title="Atajo: /">
+      </label>
+    </header>
+
+    <div class="horizon" id="horizon" role="group" aria-label="Próximas dos semanas"></div>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <div class="composer-line">
+        <input type="text" id="new-title" placeholder="Nueva tarea…" aria-label="Nueva tarea" aria-describedby="composer-hint" maxlength="300" enterkeyhint="done">
+        <button type="submit" class="primary">Agregar</button>
+      </div>
+      <div class="composer-opts">
+        <select id="new-project-select" aria-label="Proyecto"></select>
+        <input type="date" id="new-due" aria-label="Fecha límite">
+        <div class="swatches" id="new-color" role="radiogroup" aria-label="Color"></div>
+        <button type="button" class="star-btn" id="new-star" aria-pressed="false" aria-label="Importante" title="Importante"><svg class="i"><use href="#i-star"/></svg></button>
+      </div>
+      <p class="composer-hint" id="composer-hint"></p>
+    </form>
+
+    <div class="tools" id="tools">
+      <div class="segmented" id="group" role="group" aria-label="Agrupar por"></div>
+      <div class="color-filter" id="color-filter" role="group" aria-label="Filtrar por color"></div>
+      <button type="button" class="chip" id="day-chip" hidden></button>
+    </div>
+
+    <div id="list"></div>
+    <button type="button" class="more" id="more" hidden></button>
+    <div class="empty" id="empty" hidden></div>
+  </main>
+
+  <dialog class="dialog" id="task-dialog" aria-labelledby="task-dialog-title">
+    <form method="dialog">
+      <h2 id="task-dialog-title">Editar tarea</h2>
+      <label class="field">Título<input type="text" id="t-title" required maxlength="300"></label>
+      <label class="field">Notas<textarea id="t-notes" rows="3"></textarea></label>
+      <div class="field-row">
+        <label class="field">Proyecto<select id="t-project"></select></label>
+        <label class="field">Fecha límite<input type="date" id="t-due"></label>
+      </div>
+      <div class="quick-dates" id="t-quick"></div>
+      <fieldset class="field"><legend>Color</legend><div class="swatches" id="t-color"></div></fieldset>
+      <label class="toggle"><input type="checkbox" id="t-star"> Importante (aparece primero)</label>
+      <div class="dialog-foot">
+        <button type="button" class="danger" id="t-delete">Eliminar</button>
+        <button type="button" class="ghost" data-close>Cancelar</button>
+        <button type="submit" class="primary" value="save">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="project-dialog" aria-labelledby="project-dialog-title">
+    <form method="dialog">
+      <h2 id="project-dialog-title"></h2>
+      <label class="field">Nombre<input type="text" id="p-name" required maxlength="60"></label>
+      <fieldset class="field"><legend>Color</legend><div class="swatches" id="p-color"></div></fieldset>
+      <div class="dialog-foot">
+        <button type="button" class="danger" id="p-delete">Eliminar proyecto</button>
+        <button type="button" class="ghost" data-close>Cancelar</button>
+        <button type="submit" class="primary" id="p-save" value="save"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <noscript>Al día necesita JavaScript para funcionar.</noscript>
+</body>
+</html>
