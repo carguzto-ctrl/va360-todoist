@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 No hay build, lint ni tests en el repo. Para ejecutar la app se abre `index.html` con doble clic.
 
-El equipo de desarrollo no tiene Node ni Python. Para verificar cambios se usa Edge sin ventana (Git Bash), sobre una copia de `index.html`, `styles.css` y `js/` fuera del repo:
+El ordenador de desarrollo no tiene Node ni Python. Para verificar cambios se usa Edge sin ventana (Git Bash), sobre una copia de `index.html`, `styles.css` y `js/` fuera del repo:
 
 ```bash
 # En la copia: test.html = index.html + un script propio que actúa sobre la página y deja el resultado en el DOM
