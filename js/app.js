@@ -706,8 +706,11 @@
     syncComposer();
   }
 
-  resetComposer();
-  Store.subscribe(render);
-  render();
-  if (matchMedia('(min-width: 761px)').matches && !input.closest('[hidden]')) input.focus();
+  // Dibujar antes de tener los datos haría olvidar la vista guardada.
+  Store.ready.then(() => {
+    resetComposer();
+    Store.subscribe(render);
+    render();
+    if (matchMedia('(min-width: 761px)').matches && !input.closest('[hidden]')) input.focus();
+  });
 })();
