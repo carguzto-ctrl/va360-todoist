@@ -8,8 +8,35 @@
   <title>Al día</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312352c'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='%23a9dcc8' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/team.css">
+  <link rel="stylesheet" href="css/projects.css">
+  <link rel="stylesheet" href="css/assignee.css">
+  <link rel="stylesheet" href="css/subtasks.css">
+  <link rel="stylesheet" href="css/comments.css">
+  <link rel="stylesheet" href="css/attachments.css">
   <script defer src="js/core.js"></script>
   <script defer src="js/store.js"></script>
+  <script defer src="js/ui/dom.js"></script>
+  <script defer src="js/ui/project-icons.js"></script>
+  <script defer src="js/ui/project-mark.js"></script>
+  <script defer src="js/ui/router.js"></script>
+  <script defer src="js/ui/app-state.js"></script>
+  <script defer src="js/ui/project-select.js"></script>
+  <script defer src="js/ui/composer.js"></script>
+  <script defer src="js/ui/sidebar.js"></script>
+  <script defer src="js/ui/horizon.js"></script>
+  <script defer src="js/ui/toolbar.js"></script>
+  <script defer src="js/ui/list.js"></script>
+  <script defer src="js/ui/list-screen.js"></script>
+  <script defer src="js/ui/task-screen.js"></script>
+  <script defer src="js/ui/project-dialog.js"></script>
+  <script defer src="js/ui/backup.js"></script>
+  <script defer src="js/ui/access.js"></script>
+  <script defer src="js/ui/team.js"></script>
+  <script defer src="js/ui/assignee.js"></script>
+  <script defer src="js/ui/subtasks.js"></script>
+  <script defer src="js/ui/comments.js"></script>
+  <script defer src="js/ui/attachments.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -25,12 +52,14 @@
 
   <aside class="side" id="side">
     <h1 class="brand">Al día</h1>
+    <div id="user-slot"></div>
     <nav class="nav" id="views" aria-label="Vistas"></nav>
     <div class="side-head">
       <h2 id="projects-title">Proyectos</h2>
       <button type="button" class="icon-btn" id="new-project" aria-label="Nuevo proyecto" title="Nuevo proyecto"><svg class="i"><use href="#i-plus"/></svg></button>
     </div>
     <nav class="nav" id="projects" aria-labelledby="projects-title"></nav>
+    <div id="team-slot"></div>
     <div class="side-foot">
       <button type="button" id="export">Exportar copia</button>
       <button type="button" id="import">Importar copia</button>
@@ -42,41 +71,47 @@
   <main class="main">
     <p class="problem" id="problem" role="alert" hidden></p>
 
-    <header class="head">
-      <button type="button" class="icon-btn menu" id="menu" aria-label="Abrir menú" aria-controls="side" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
-      <h2 class="title" id="title"></h2>
-      <button type="button" class="icon-btn" id="edit-project" aria-label="Editar proyecto" title="Editar proyecto" hidden><svg class="i"><use href="#i-pencil"/></svg></button>
-      <label class="search">
-        <svg class="i"><use href="#i-search"/></svg>
-        <input type="search" id="search" placeholder="Buscar" aria-label="Buscar tareas" title="Atajo: /">
-      </label>
-    </header>
+    <section class="screen" id="list-screen" data-screen="" tabindex="-1" aria-label="Tareas" hidden>
+      <header class="head">
+        <button type="button" class="icon-btn menu" id="menu" aria-label="Abrir menú" aria-controls="side" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
+        <h2 class="title" id="title"></h2>
+        <button type="button" class="icon-btn" id="edit-project" aria-label="Editar proyecto" title="Editar proyecto" hidden><svg class="i"><use href="#i-pencil"/></svg></button>
+        <label class="search">
+          <svg class="i"><use href="#i-search"/></svg>
+          <input type="search" id="search" placeholder="Buscar" aria-label="Buscar tareas" title="Atajo: /">
+        </label>
+      </header>
 
-    <div class="horizon" id="horizon" role="group" aria-label="Próximas dos semanas"></div>
+      <div class="horizon" id="horizon" role="group" aria-label="Próximas dos semanas"></div>
 
-    <form class="composer" id="composer" autocomplete="off">
-      <div class="composer-line">
-        <input type="text" id="new-title" placeholder="Nueva tarea…" aria-label="Nueva tarea" aria-describedby="composer-hint" maxlength="300" enterkeyhint="done">
-        <button type="submit" class="primary">Agregar</button>
+      <form class="composer" id="composer" autocomplete="off">
+        <div class="composer-line">
+          <input type="text" id="new-title" placeholder="Nueva tarea…" aria-label="Nueva tarea" aria-describedby="composer-hint" maxlength="300" enterkeyhint="done">
+          <button type="submit" class="primary">Agregar</button>
+        </div>
+        <div class="composer-opts">
+          <select id="new-project-select" aria-label="Proyecto"></select>
+          <input type="date" id="new-due" aria-label="Fecha límite">
+          <div class="swatches" id="new-color" role="radiogroup" aria-label="Color"></div>
+          <button type="button" class="star-btn" id="new-star" aria-pressed="false" aria-label="Importante" title="Importante"><svg class="i"><use href="#i-star"/></svg></button>
+        </div>
+        <p class="composer-hint" id="composer-hint"></p>
+      </form>
+
+      <div class="tools" id="tools">
+        <div class="segmented" id="group" role="group" aria-label="Agrupar por"></div>
+        <div class="color-filter" id="color-filter" role="group" aria-label="Filtrar por color"></div>
+        <button type="button" class="chip" id="day-chip" hidden></button>
       </div>
-      <div class="composer-opts">
-        <select id="new-project-select" aria-label="Proyecto"></select>
-        <input type="date" id="new-due" aria-label="Fecha límite">
-        <div class="swatches" id="new-color" role="radiogroup" aria-label="Color"></div>
-        <button type="button" class="star-btn" id="new-star" aria-pressed="false" aria-label="Importante" title="Importante"><svg class="i"><use href="#i-star"/></svg></button>
-      </div>
-      <p class="composer-hint" id="composer-hint"></p>
-    </form>
 
-    <div class="tools" id="tools">
-      <div class="segmented" id="group" role="group" aria-label="Agrupar por"></div>
-      <div class="color-filter" id="color-filter" role="group" aria-label="Filtrar por color"></div>
-      <button type="button" class="chip" id="day-chip" hidden></button>
-    </div>
+      <div id="list"></div>
+      <button type="button" class="more" id="more" hidden></button>
+      <div class="empty" id="empty" hidden></div>
+    </section>
 
-    <div id="list"></div>
-    <button type="button" class="more" id="more" hidden></button>
-    <div class="empty" id="empty" hidden></div>
+
+    <section class="screen" id="team-screen" data-screen="equipo" tabindex="-1" hidden></section>
+    <section class="screen" id="access-screen" data-screen="entrar" tabindex="-1" hidden></section>
   </main>
 
   <dialog class="dialog" id="task-dialog" aria-labelledby="task-dialog-title">
