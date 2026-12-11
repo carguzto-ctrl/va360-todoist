@@ -55,6 +55,8 @@
     <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
     <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></symbol>
     <symbol id="i-back" viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></symbol>
+    <symbol id="i-switch" viewBox="0 0 16 16"><path d="M2.5 5.5h10M10 3l2.5 2.5L10 8M13.5 11h-10M6 8.5L3.5 11 6 13.5"/></symbol>
+    <symbol id="i-team" viewBox="0 0 16 16"><circle cx="6" cy="5.2" r="2.6"/><path d="M1.5 13.5c0-2.6 1.9-4.2 4.5-4.2s4.5 1.6 4.5 4.2M10.6 2.9a2.5 2.5 0 0 1 0 4.6M12.2 9.8c1.4.6 2.3 1.9 2.3 3.7"/></symbol>
   </svg>
 
   <aside class="side" id="side">
@@ -151,8 +153,56 @@
       </div>
     </section>
 
-    <section class="screen" id="team-screen" data-screen="equipo" tabindex="-1" hidden></section>
-    <section class="screen" id="access-screen" data-screen="entrar" tabindex="-1" hidden></section>
+    <section class="screen" id="team-screen" data-screen="equipo" tabindex="-1" aria-label="Equipo" hidden>
+      <header class="head">
+        <button type="button" class="icon-btn menu" aria-label="Abrir menú" aria-controls="side" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
+        <h2 class="title">Equipo</h2>
+        <button type="button" class="primary" id="new-user">Añadir persona</button>
+      </header>
+      <ul class="members" id="members"></ul>
+      <p class="empty" id="team-empty" hidden><strong>De momento, solo estás tú</strong>Añade a las personas con las que compartes tareas y decide qué puede hacer cada una.</p>
+      <section id="team-inactive" aria-labelledby="inactive-title" hidden>
+        <h3 class="group-head" id="inactive-title">De baja</h3>
+        <ul class="members" id="inactive-members"></ul>
+      </section>
+
+      <dialog class="dialog" id="user-dialog" aria-labelledby="user-dialog-title">
+        <form method="dialog" id="user-form" autocomplete="off" novalidate>
+          <h2 id="user-dialog-title"></h2>
+          <label class="field">Nombre<input type="text" id="u-name" maxlength="60" aria-describedby="u-error"></label>
+          <p class="form-error" id="u-error" role="alert"></p>
+          <fieldset class="field"><legend>Color</legend><div class="swatches" id="u-color"></div></fieldset>
+          <fieldset class="field" id="u-role" aria-describedby="u-locked"><legend>Rol</legend></fieldset>
+          <p class="task-hint" id="u-locked" hidden>Es la única persona con rol Admin. Para cambiarle el rol o darle de baja, nombra antes a otra.</p>
+          <div class="dialog-foot">
+            <button type="button" class="danger" id="u-leave"></button>
+            <button type="button" class="ghost" data-close>Cancelar</button>
+            <button type="submit" class="primary" id="u-save"></button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+    <section class="screen" id="access-screen" data-screen="entrar" tabindex="-1" aria-label="Entrar" hidden>
+      <h1 class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12352c"/><path d="M9 16.5l5 5 9-11" fill="none" stroke="#a9dcc8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Al día</h1>
+
+      <form class="card" id="welcome" autocomplete="off" hidden>
+        <div class="card-head">
+          <h2>Te damos la bienvenida</h2>
+          <p>Organiza tus tareas, a solas o en equipo.</p>
+        </div>
+        <p class="kept" id="welcome-old" hidden></p>
+        <label class="field">¿Cómo te llamas?<input type="text" id="welcome-name" required maxlength="60"></label>
+        <fieldset class="field"><legend>Elige un color</legend><div class="swatches" id="welcome-color"></div></fieldset>
+        <button type="submit" class="primary">Empezar</button>
+        <p class="note">Tu perfil será Admin: podrás añadir a más personas.<br>¿Ya usabas Al día? <button type="button" class="link" id="welcome-import">Importar una copia</button></p>
+      </form>
+
+      <div class="card" id="picker" hidden>
+        <h2>¿Quién eres?</h2>
+        <ul class="profiles" id="profiles"></ul>
+        <p class="note">No hay contraseña: cualquiera que use este navegador puede entrar con cualquier perfil y ver sus datos.</p>
+      </div>
+    </section>
   </main>
 
   <dialog class="dialog" id="project-dialog" aria-labelledby="project-dialog-title">
