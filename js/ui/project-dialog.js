@@ -11,7 +11,7 @@ const ProjectDialog = (() => {
     editing = p ? id : null;
     $('#project-dialog-title').textContent = p ? 'Editar proyecto' : 'Nuevo proyecto';
     $('#p-save').textContent = p ? 'Guardar' : 'Crear proyecto';
-    $('#p-delete').hidden = !p;
+    $('#p-delete').hidden = !p || !App.can('project.delete', p);
     $('#p-name').value = p ? p.name : '';
     color.value = p ? p.color : Store.freeColor();
     dialog.returnValue = '';
@@ -23,15 +23,20 @@ const ProjectDialog = (() => {
     const name = $('#p-name').value.trim();
     if (!name) return;
     const data = { name, color: color.value };
-    if (editing) Store.updateProject(editing, data);
-    else App.goTo(Store.addProject(data).id);
+    if (editing) {
+      App.change(() => Store.updateProject(editing, data));
+    } else {
+      const project = App.attempt(() => Store.addProject(data));
+      if (project) App.goTo(project.id);
+    }
   });
 
   $('#p-delete').addEventListener('click', () => {
     const p = App.project(editing);
     dialog.close('');
     if (!p) return;
-    const undo = Store.removeProject(p.id);
+    const undo = App.attempt(() => Store.removeProject(p.id));
+    if (!undo) return;
     App.goTo('all');
     App.toast(`«${p.name}» eliminado; sus tareas siguen en Todas`, () => { undo(); App.goTo(p.id); });
   });

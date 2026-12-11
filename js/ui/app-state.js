@@ -2,16 +2,16 @@
 // Estado de la interfaz (vista, filtros…) y redibujado. Las partes de la página se registran aquí y App
 // las llama: las conoce por lo que registran, nunca por su nombre.
 const App = (() => {
-  const { $, el } = Dom;
+  const { $, el, plural } = Dom;
 
   /* ---------- Datos a la vista ---------- */
 
   // Lo que el usuario actual puede ver. Toda la interfaz lee de aquí.
-  const data = () => Store.visible || Store.state;
-  const task = (id) => data().tasks.find((t) => t.id === id);
-  const project = (id) => data().projects.find((p) => p.id === id);
+  const data = () => Store.visible;
+  const task = (id) => Store.task(id);
+  const project = (id) => Store.project(id);
   const projectsById = () => new Map(data().projects.map((p) => [p.id, p]));
-  const can = (action, subject) => (Store.can ? Store.can(action, subject) : true);
+  const can = (action, subject) => Store.can(action, subject);
 
   /* ---------- Vistas de la lista ---------- */
 
@@ -25,7 +25,7 @@ const App = (() => {
 
   /* ---------- Estado de la interfaz ---------- */
 
-  const UI_KEY = 'aldia:ui';
+  const UI_KEY = `${Model.PREFIX}:ui`;
   const PAGE = 150; // filas que se dibujan de una vez: la velocidad no depende del total de tareas
   const ui = { view: 'all', group: 'date', day: null, color: null, q: '', limit: PAGE };
   let today = Core.todayISO();
@@ -96,7 +96,10 @@ const App = (() => {
     const box = $('#toast');
     box.replaceChildren(el('span', {}, message));
     if (undo) {
-      box.append(el('button', { type: 'button', onclick: () => { box.replaceChildren(); undo(); } }, 'Deshacer'));
+      box.append(el('button', {
+        type: 'button',
+        onclick: () => { box.replaceChildren(); attempt(undo); },
+      }, 'Deshacer'));
     }
     toastTimer = setTimeout(() => box.replaceChildren(), undo ? 7000 : 4000);
   }
@@ -108,17 +111,46 @@ const App = (() => {
     },
   });
 
-  /* ---------- Acciones comunes ---------- */
+  /* ---------- Cambios en los datos ---------- */
+
+  // Store lanza un Error con un mensaje para el usuario cuando algo no se puede hacer: toda llamada pasa
+  // por aquí. Devuelve lo que devuelva fn (también si es una promesa), o undefined si no se pudo.
+  function attempt(fn) {
+    const fail = (err) => {
+      console.error(err);
+      toast(err.message);
+    };
+    try {
+      const result = fn();
+      return result instanceof Promise ? result.catch(fail) : result;
+    } catch (err) {
+      fail(err);
+    }
+  }
+
+  // Para las operaciones de Store que devuelven { undo, unassigned }: ofrece Deshacer si se da un mensaje
+  // o si, de rebote, alguna tarea se quedó sin asignar.
+  function change(fn, message) {
+    const result = attempt(fn);
+    if (!result) return;
+    const count = result.unassigned.length;
+    const lost = count > 0 && plural(count, 'tarea se quedó sin asignar', 'tareas se quedaron sin asignar');
+    const text = [message, lost].filter(Boolean).join('. ');
+    if (text) toast(text, result.undo);
+    return result;
+  }
 
   function toggleDone(id) {
     const t = task(id);
     if (!t || !can('task.edit', t)) return;
-    Store.updateTask(id, { done: t.done ? null : Date.now() });
-    toast(t.done ? 'De vuelta a pendientes' : 'Completada', () => Store.updateTask(id, { done: t.done }));
+    change(
+      () => Store.updateTask(id, { done: t.done ? null : Date.now() }),
+      t.done ? 'De vuelta a pendientes' : 'Completada'
+    );
   }
 
   return {
-    ui, setUI, goTo, render, toast, data, can, start, checkDay,
+    ui, setUI, goTo, render, toast, attempt, change, data, can, start, checkDay,
     task, project, projectsById, currentProject, currentView,
     views, addView, addPart, toggleDone, PAGE,
     get today() { return today; },

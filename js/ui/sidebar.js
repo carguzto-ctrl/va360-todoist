@@ -44,6 +44,8 @@ const Sidebar = (() => {
     const perProject = new Map();
     for (const t of open) perProject.set(t.projectId, (perProject.get(t.projectId) || 0) + 1);
 
+    $('#new-project').hidden = !App.can('project.create');
+
     // Se redibuja entera: conserva el foco de teclado.
     const focused = document.activeElement?.closest?.('.nav-item')?.dataset.view;
     $('#views').replaceChildren(

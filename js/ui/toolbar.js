@@ -11,7 +11,7 @@ const Toolbar = (() => {
     const view = App.currentView();
     const title = project ? project.name : view.title || view.label;
     $('#title').replaceChildren(...(project ? [ProjectMark.mark(project)] : []), el('span', {}, title));
-    $('#edit-project').hidden = !project;
+    $('#edit-project').hidden = !project || !App.can('project.edit', project);
     document.title = `${title} · Al día`;
   }
 

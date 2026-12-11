@@ -55,7 +55,7 @@ const TaskScreen = (() => {
     const t = current();
     if (!t || !App.can('task.edit', t)) return;
     const changed = Object.entries(changes).filter(([key, value]) => t[key] !== value);
-    if (changed.length) Store.updateTask(t.id, Object.fromEntries(changed));
+    if (changed.length) App.change(() => Store.updateTask(t.id, Object.fromEntries(changed)));
   }
 
   // Título y notas se guardan al salir del campo o tras una pausa al escribir.
@@ -114,7 +114,8 @@ const TaskScreen = (() => {
 
     const colors = $('#task-color').querySelectorAll('input');
     for (const field of [check, titleBox, notesBox, projectBox, dueBox, starBox, ...colors]) field.disabled = !editable;
-    quick.hidden = $('#task-delete').hidden = $('#task-hint').hidden = !editable;
+    quick.hidden = $('#task-hint').hidden = !editable;
+    $('#task-delete').hidden = !editable || !App.can('task.delete', t);
 
     screen.setAttribute('aria-label', `Tarea: ${t.title}`);
     document.title = `${t.title} · Al día`;
@@ -174,7 +175,8 @@ const TaskScreen = (() => {
 
   $('#task-delete').addEventListener('click', () => {
     saveText(); // que Deshacer la devuelva entera
-    App.toast('Tarea eliminada', Store.removeTask(openId)); // sin la tarea, el router vuelve a la lista
+    const undo = App.attempt(() => Store.removeTask(openId)); // sin la tarea, el router vuelve a la lista
+    if (undo) App.toast('Tarea eliminada', undo);
   });
 
   $('#task-back').addEventListener('click', Router.back);

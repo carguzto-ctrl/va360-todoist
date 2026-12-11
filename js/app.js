@@ -1,8 +1,6 @@
 'use strict';
 // Arranque: une las partes de js/ui y atiende lo que no es de ninguna en particular.
 (() => {
-  const { $ } = Dom;
-
   /* ---------- Teclado, diálogos y cambio de día ---------- */
 
   document.addEventListener('keydown', (e) => {
@@ -29,11 +27,5 @@
     if (matchMedia('(min-width: 761px)').matches && !Composer.input.closest('[hidden]')) Composer.input.focus();
   }
 
-  // Store.ready: promesa de los datos cargados, si la carga no es inmediata.
-  Promise.resolve(Store.ready).then(start, (err) => {
-    console.error(err);
-    // Sin empezar: con la lista vacía se podría guardar encima de los datos.
-    $('#problem').textContent = 'No se pudieron cargar tus tareas. Recarga la página para volver a intentarlo.';
-    $('#problem').hidden = false;
-  });
+  Store.ready.then(start);
 })();

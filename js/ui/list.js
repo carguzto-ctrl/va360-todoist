@@ -190,10 +190,8 @@ const List = (() => {
     e.preventDefault();
     const { day, view } = target.dataset;
     const label = day ? Core.longDate(day) : App.project(view).name;
-    const undo = day ? { due: t.due } : { projectId: t.projectId };
     dragged = null;
-    Store.updateTask(t.id, day ? { due: day } : { projectId: view });
-    App.toast(`Movida a ${label}`, () => Store.updateTask(t.id, undo));
+    App.change(() => Store.updateTask(t.id, day ? { due: day } : { projectId: view }), `Movida a ${label}`);
   });
 
   return { addBadge, render, focusTask };

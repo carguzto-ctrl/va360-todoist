@@ -57,7 +57,7 @@
 .task-hint { font-size: 13px; color: var(--ink-2); }
 
 /* Sin permiso para editar se lee igual de bien. */
-#task-screen :disabled { opacity: 1; -webkit-text-fill-color: currentColor; cursor: default; }
+:is(.task-title textarea, .field > textarea, .field > input, .task-project select):disabled { opacity: 1; -webkit-text-fill-color: currentColor; cursor: default; }
 #task-screen .swatch:has(:disabled:not(:checked)) { opacity: .3; }
 #task-screen .swatch:has(:disabled) { pointer-events: none; }
 

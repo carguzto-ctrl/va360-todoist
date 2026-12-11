@@ -96,17 +96,25 @@ const Composer = (() => {
     sync();
   });
 
+  function create({ newProject, ...data }) {
+    if (!newProject) return Store.addTask(data);
+    const project = Store.addProject({ name: newProject });
+    try {
+      return Store.addTask({ ...data, projectId: project.id });
+    } catch (err) {
+      Store.removeProject(project.id); // sin la tarea, el proyecto sobra
+      throw err;
+    }
+  }
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const { newProject, ...data } = draft();
-    if (!data.title) {
-      input.focus();
-      return;
-    }
-    reset();
-    if (newProject) data.projectId = Store.addProject({ name: newProject }).id;
-    const t = Store.addTask(data);
     input.focus();
+    const d = draft();
+    const t = d.title && App.attempt(() => create(d));
+    if (!t) return; // lo escrito se queda, por si se puede corregir
+    reset();
+    sync();
     if (!Core.filterTasks([t], ui, App.projectsById(), App.today).length) {
       const where = [App.project(t.projectId)?.name, t.due && Core.dueLabel(t.due, App.today)].filter(Boolean);
       App.toast(`Tarea guardada${where.length ? `: ${where.join(', ')}` : ''}`);
