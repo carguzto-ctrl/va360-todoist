@@ -230,7 +230,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .field textarea { resize: vertical; }
 .field .swatch { width: 34px; height: 34px; }
 .field .swatch span { width: 22px; height: 22px; }
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .quick-dates { display: flex; flex-wrap: wrap; gap: 6px; }
 .quick-dates button { font-size: 13px; padding: 5px 11px; border-radius: 14px; background: var(--sunken); }
 .quick-dates button:hover { background: var(--line); }
@@ -262,7 +261,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .open { flex-wrap: wrap; gap: 4px 12px; }
   .text { flex-basis: 100%; }
   .due { min-width: 0; text-align: left; }
-  .field-row { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

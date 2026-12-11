@@ -8,6 +8,7 @@
   <title>Al día</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312352c'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='%23a9dcc8' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/task.css">
   <link rel="stylesheet" href="css/team.css">
   <link rel="stylesheet" href="css/projects.css">
   <link rel="stylesheet" href="css/assignee.css">
@@ -48,6 +49,7 @@
     <symbol id="i-pencil" viewBox="0 0 16 16"><path d="M3 13l.7-3L11 2.7l2.3 2.3L6 12.3z"/></symbol>
     <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
     <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></symbol>
+    <symbol id="i-back" viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></symbol>
   </svg>
 
   <aside class="side" id="side">
@@ -109,30 +111,44 @@
       <div class="empty" id="empty" hidden></div>
     </section>
 
+    <section class="screen" id="task-screen" data-screen="tarea" tabindex="-1" hidden>
+      <header class="task-head">
+        <button type="button" class="ghost back" id="task-back"><svg class="i"><use href="#i-back"/></svg>Volver</button>
+        <button type="button" class="danger" id="task-delete">Eliminar</button>
+      </header>
+
+      <div class="task-grid">
+        <div class="task-main">
+          <div class="task-title" id="task-heading">
+            <button type="button" class="check" id="task-check" role="checkbox" aria-checked="false" aria-label="Completar"><span><svg class="i"><use href="#i-check"/></svg></span></button>
+            <textarea id="task-title" rows="1" maxlength="300" aria-label="Título"></textarea>
+          </div>
+          <label class="field">Notas<textarea id="task-notes" rows="4" placeholder="Añade los detalles…"></textarea></label>
+        </div>
+
+        <aside class="task-side" aria-label="Propiedades">
+          <div class="field">
+            <label for="task-project">Proyecto</label>
+            <div class="task-project"><span id="task-project-mark"></span><select id="task-project"></select></div>
+          </div>
+          <div class="field">
+            <label for="task-due">Fecha límite</label>
+            <input type="date" id="task-due">
+            <div class="quick-dates" id="task-quick" role="group" aria-label="Fechas rápidas"></div>
+          </div>
+          <div class="task-panels" id="task-aside"></div>
+          <fieldset class="field"><legend>Color</legend><div class="swatches" id="task-color"></div></fieldset>
+          <label class="toggle"><input type="checkbox" id="task-star"> Importante (aparece primero)</label>
+          <p class="task-hint" id="task-hint">Los cambios se guardan solos.</p>
+        </aside>
+
+        <div class="task-panels" id="task-panels"></div>
+      </div>
+    </section>
 
     <section class="screen" id="team-screen" data-screen="equipo" tabindex="-1" hidden></section>
     <section class="screen" id="access-screen" data-screen="entrar" tabindex="-1" hidden></section>
   </main>
-
-  <dialog class="dialog" id="task-dialog" aria-labelledby="task-dialog-title">
-    <form method="dialog">
-      <h2 id="task-dialog-title">Editar tarea</h2>
-      <label class="field">Título<input type="text" id="t-title" required maxlength="300"></label>
-      <label class="field">Notas<textarea id="t-notes" rows="3"></textarea></label>
-      <div class="field-row">
-        <label class="field">Proyecto<select id="t-project"></select></label>
-        <label class="field">Fecha límite<input type="date" id="t-due"></label>
-      </div>
-      <div class="quick-dates" id="t-quick"></div>
-      <fieldset class="field"><legend>Color</legend><div class="swatches" id="t-color"></div></fieldset>
-      <label class="toggle"><input type="checkbox" id="t-star"> Importante (aparece primero)</label>
-      <div class="dialog-foot">
-        <button type="button" class="danger" id="t-delete">Eliminar</button>
-        <button type="button" class="ghost" data-close>Cancelar</button>
-        <button type="submit" class="primary" value="save">Guardar</button>
-      </div>
-    </form>
-  </dialog>
 
   <dialog class="dialog" id="project-dialog" aria-labelledby="project-dialog-title">
     <form method="dialog">

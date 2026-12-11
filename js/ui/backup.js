@@ -4,6 +4,7 @@
   const { $, el, plural } = Dom;
 
   $('#export').addEventListener('click', () => {
+    TaskScreen.saveText(); // lo que se esté escribiendo también cuenta
     const blob = new Blob([JSON.stringify(Store.state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     el('a', { href: url, download: `al-dia-${App.today}.json` }).click();
