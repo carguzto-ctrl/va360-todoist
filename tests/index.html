@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Pruebas · Al día</title>
+  <style>
+    body { margin: 2rem; font: 15px/1.5 system-ui, sans-serif; }
+    pre { font: 13px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+    .fail { color: #c62828; font-weight: 600; }
+    @media (prefers-color-scheme: dark) { .fail { color: #ff8a80; } }
+  </style>
+  <!-- Al abrirla con doble clic comparte almacenamiento con la aplicación de verdad: las pruebas guardan
+       lo suyo bajo otro prefijo. Tiene que ir antes que cualquier otro script. -->
+  <script>window.ALDIA_PREFIX = 'aldia-pruebas';</script>
+
+  <!-- La aplicación, sin la interfaz. En el mismo orden que en ../index.html. -->
+  <script defer src="../js/core.js"></script>
+  <script defer src="../js/data/model.js"></script>
+  <script defer src="../js/data/permissions.js"></script>
+  <script defer src="../js/data/repository.js"></script>
+  <script defer src="../js/data/files.js"></script>
+  <script defer src="../js/session.js"></script>
+  <script defer src="../js/store.js"></script>
+
+  <!-- Las pruebas: un archivo por tema. Para añadir uno basta con ponerlo en esta lista. -->
+  <script defer src="runner.js"></script>
+  <script defer src="helpers.js"></script>
+  <script defer src="core.test.js"></script>
+  <script defer src="model.test.js"></script>
+  <script defer src="permissions.test.js"></script>
+  <script defer src="repository.test.js"></script>
+  <script defer src="session.test.js"></script>
+  <script defer src="store.test.js"></script>
+  <script defer src="team.test.js"></script>
+  <script defer src="files.test.js"></script>
+</head>
+<body>
+  <h1>Pruebas de Al día</h1>
+  <pre id="resultado" role="log"></pre>
+</body>
+</html>

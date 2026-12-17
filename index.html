@@ -8,8 +8,41 @@
   <title>Al día</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312352c'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='%23a9dcc8' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/task.css">
+  <link rel="stylesheet" href="css/team.css">
+  <link rel="stylesheet" href="css/projects.css">
+  <link rel="stylesheet" href="css/assignee.css">
+  <link rel="stylesheet" href="css/subtasks.css">
+  <link rel="stylesheet" href="css/comments.css">
+  <link rel="stylesheet" href="css/attachments.css">
   <script defer src="js/core.js"></script>
+  <script defer src="js/data/model.js"></script>
+  <script defer src="js/data/permissions.js"></script>
+  <script defer src="js/data/repository.js"></script>
+  <script defer src="js/data/files.js"></script>
+  <script defer src="js/session.js"></script>
   <script defer src="js/store.js"></script>
+  <script defer src="js/ui/dom.js"></script>
+  <script defer src="js/ui/project-icons.js"></script>
+  <script defer src="js/ui/project-mark.js"></script>
+  <script defer src="js/ui/router.js"></script>
+  <script defer src="js/ui/app-state.js"></script>
+  <script defer src="js/ui/project-select.js"></script>
+  <script defer src="js/ui/composer.js"></script>
+  <script defer src="js/ui/sidebar.js"></script>
+  <script defer src="js/ui/horizon.js"></script>
+  <script defer src="js/ui/toolbar.js"></script>
+  <script defer src="js/ui/list.js"></script>
+  <script defer src="js/ui/list-screen.js"></script>
+  <script defer src="js/ui/task-screen.js"></script>
+  <script defer src="js/ui/project-dialog.js"></script>
+  <script defer src="js/ui/backup.js"></script>
+  <script defer src="js/ui/access.js"></script>
+  <script defer src="js/ui/team.js"></script>
+  <script defer src="js/ui/assignee.js"></script>
+  <script defer src="js/ui/subtasks.js"></script>
+  <script defer src="js/ui/comments.js"></script>
+  <script defer src="js/ui/attachments.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -21,16 +54,22 @@
     <symbol id="i-pencil" viewBox="0 0 16 16"><path d="M3 13l.7-3L11 2.7l2.3 2.3L6 12.3z"/></symbol>
     <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
     <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></symbol>
+    <symbol id="i-back" viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></symbol>
+    <symbol id="i-switch" viewBox="0 0 16 16"><path d="M2.5 5.5h10M10 3l2.5 2.5L10 8M13.5 11h-10M6 8.5L3.5 11 6 13.5"/></symbol>
+    <symbol id="i-team" viewBox="0 0 16 16"><circle cx="6" cy="5.2" r="2.6"/><path d="M1.5 13.5c0-2.6 1.9-4.2 4.5-4.2s4.5 1.6 4.5 4.2M10.6 2.9a2.5 2.5 0 0 1 0 4.6M12.2 9.8c1.4.6 2.3 1.9 2.3 3.7"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 16 16"><path d="M3.5 2.8h9a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H8l-3.5 2.7v-2.7h-1A1.5 1.5 0 0 1 2 9.3V4.3a1.5 1.5 0 0 1 1.5-1.5z"/></symbol>
   </svg>
 
   <aside class="side" id="side">
     <h1 class="brand">Al día</h1>
+    <div id="user-slot"></div>
     <nav class="nav" id="views" aria-label="Vistas"></nav>
     <div class="side-head">
       <h2 id="projects-title">Proyectos</h2>
       <button type="button" class="icon-btn" id="new-project" aria-label="Nuevo proyecto" title="Nuevo proyecto"><svg class="i"><use href="#i-plus"/></svg></button>
     </div>
     <nav class="nav" id="projects" aria-labelledby="projects-title"></nav>
+    <div id="team-slot"></div>
     <div class="side-foot">
       <button type="button" id="export">Exportar copia</button>
       <button type="button" id="import">Importar copia</button>
@@ -42,72 +81,160 @@
   <main class="main">
     <p class="problem" id="problem" role="alert" hidden></p>
 
-    <header class="head">
-      <button type="button" class="icon-btn menu" id="menu" aria-label="Abrir menú" aria-controls="side" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
-      <h2 class="title" id="title"></h2>
-      <button type="button" class="icon-btn" id="edit-project" aria-label="Editar proyecto" title="Editar proyecto" hidden><svg class="i"><use href="#i-pencil"/></svg></button>
-      <label class="search">
-        <svg class="i"><use href="#i-search"/></svg>
-        <input type="search" id="search" placeholder="Buscar" aria-label="Buscar tareas" title="Atajo: /">
-      </label>
-    </header>
+    <section class="screen" id="list-screen" data-screen="" tabindex="-1" aria-label="Tareas" hidden>
+      <header class="head">
+        <button type="button" class="icon-btn menu" id="menu" aria-label="Abrir menú" aria-controls="side" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
+        <h2 class="title" id="title"></h2>
+        <button type="button" class="icon-btn" id="edit-project" aria-label="Editar proyecto" title="Editar proyecto" hidden><svg class="i"><use href="#i-pencil"/></svg></button>
+        <label class="search">
+          <svg class="i"><use href="#i-search"/></svg>
+          <input type="search" id="search" placeholder="Buscar" aria-label="Buscar tareas" title="Atajo: /">
+        </label>
+      </header>
 
-    <div class="horizon" id="horizon" role="group" aria-label="Próximas dos semanas"></div>
+      <div class="horizon" id="horizon" role="group" aria-label="Próximas dos semanas"></div>
 
-    <form class="composer" id="composer" autocomplete="off">
-      <div class="composer-line">
-        <input type="text" id="new-title" placeholder="Nueva tarea…" aria-label="Nueva tarea" aria-describedby="composer-hint" maxlength="300" enterkeyhint="done">
-        <button type="submit" class="primary">Agregar</button>
+      <form class="composer" id="composer" autocomplete="off">
+        <div class="composer-line">
+          <input type="text" id="new-title" placeholder="Nueva tarea…" aria-label="Nueva tarea" aria-describedby="composer-hint" maxlength="300" enterkeyhint="done">
+          <button type="submit" class="primary">Agregar</button>
+        </div>
+        <div class="composer-opts">
+          <select id="new-project-select" aria-label="Proyecto"></select>
+          <input type="date" id="new-due" aria-label="Fecha límite">
+          <div class="swatches" id="new-color" role="radiogroup" aria-label="Color"></div>
+          <button type="button" class="star-btn" id="new-star" aria-pressed="false" aria-label="Importante" title="Importante"><svg class="i"><use href="#i-star"/></svg></button>
+        </div>
+        <p class="composer-hint" id="composer-hint"></p>
+      </form>
+
+      <div class="tools" id="tools">
+        <div class="segmented" id="group" role="group" aria-label="Agrupar por"></div>
+        <div class="color-filter" id="color-filter" role="group" aria-label="Filtrar por color"></div>
+        <button type="button" class="chip" id="day-chip" hidden></button>
       </div>
-      <div class="composer-opts">
-        <select id="new-project-select" aria-label="Proyecto"></select>
-        <input type="date" id="new-due" aria-label="Fecha límite">
-        <div class="swatches" id="new-color" role="radiogroup" aria-label="Color"></div>
-        <button type="button" class="star-btn" id="new-star" aria-pressed="false" aria-label="Importante" title="Importante"><svg class="i"><use href="#i-star"/></svg></button>
+
+      <div id="list"></div>
+      <button type="button" class="more" id="more" hidden></button>
+      <div class="empty" id="empty" hidden></div>
+    </section>
+
+    <section class="screen" id="task-screen" data-screen="tarea" tabindex="-1" hidden>
+      <header class="task-head">
+        <button type="button" class="ghost back" id="task-back"><svg class="i"><use href="#i-back"/></svg>Volver</button>
+        <button type="button" class="danger" id="task-delete">Eliminar</button>
+      </header>
+
+      <div class="task-grid">
+        <div class="task-main">
+          <div class="task-title" id="task-heading">
+            <button type="button" class="check" id="task-check" role="checkbox" aria-checked="false" aria-label="Completar"><span><svg class="i"><use href="#i-check"/></svg></span></button>
+            <textarea id="task-title" rows="1" maxlength="300" aria-label="Título"></textarea>
+          </div>
+          <label class="field">Notas<textarea id="task-notes" rows="4" placeholder="Añade los detalles…"></textarea></label>
+        </div>
+
+        <aside class="task-side" aria-label="Propiedades">
+          <div class="field">
+            <label for="task-project">Proyecto</label>
+            <div class="task-project"><span id="task-project-mark"></span><select id="task-project"></select></div>
+          </div>
+          <div class="field">
+            <label for="task-due">Fecha límite</label>
+            <input type="date" id="task-due">
+            <div class="quick-dates" id="task-quick" role="group" aria-label="Fechas rápidas"></div>
+          </div>
+          <div class="task-panels" id="task-aside"></div>
+          <fieldset class="field"><legend>Color</legend><div class="swatches" id="task-color"></div></fieldset>
+          <label class="toggle"><input type="checkbox" id="task-star"> Importante (aparece primero)</label>
+          <p class="task-hint" id="task-hint">Los cambios se guardan solos.</p>
+        </aside>
+
+        <div class="task-panels" id="task-panels"></div>
       </div>
-      <p class="composer-hint" id="composer-hint"></p>
-    </form>
+    </section>
 
-    <div class="tools" id="tools">
-      <div class="segmented" id="group" role="group" aria-label="Agrupar por"></div>
-      <div class="color-filter" id="color-filter" role="group" aria-label="Filtrar por color"></div>
-      <button type="button" class="chip" id="day-chip" hidden></button>
-    </div>
+    <section class="screen" id="team-screen" data-screen="equipo" tabindex="-1" aria-label="Equipo" hidden>
+      <header class="head">
+        <button type="button" class="icon-btn menu" aria-label="Abrir menú" aria-controls="side" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
+        <h2 class="title">Equipo</h2>
+        <button type="button" class="primary" id="new-user">Añadir persona</button>
+      </header>
+      <ul class="members" id="members"></ul>
+      <p class="empty" id="team-empty" hidden><strong>De momento, solo estás tú</strong>Añade a las personas con las que compartes tareas y decide qué puede hacer cada una.</p>
+      <section id="team-inactive" aria-labelledby="inactive-title" hidden>
+        <h3 class="group-head" id="inactive-title">De baja</h3>
+        <ul class="members" id="inactive-members"></ul>
+      </section>
 
-    <div id="list"></div>
-    <button type="button" class="more" id="more" hidden></button>
-    <div class="empty" id="empty" hidden></div>
+      <dialog class="dialog" id="user-dialog" aria-labelledby="user-dialog-title">
+        <form method="dialog" id="user-form" autocomplete="off" novalidate>
+          <h2 id="user-dialog-title"></h2>
+          <label class="field">Nombre<input type="text" id="u-name" maxlength="60" aria-describedby="u-error"></label>
+          <p class="form-error" id="u-error" role="alert"></p>
+          <fieldset class="field"><legend>Color</legend><div class="swatches" id="u-color"></div></fieldset>
+          <fieldset class="field" id="u-role" aria-describedby="u-locked"><legend>Rol</legend></fieldset>
+          <p class="task-hint" id="u-locked" hidden>Es la única persona con rol Admin. Para cambiarle el rol o darle de baja, nombra antes a otra.</p>
+          <div class="dialog-foot">
+            <button type="button" class="danger" id="u-leave"></button>
+            <button type="button" class="ghost" data-close>Cancelar</button>
+            <button type="submit" class="primary" id="u-save"></button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+    <section class="screen" id="access-screen" data-screen="entrar" tabindex="-1" aria-label="Entrar" hidden>
+      <h1 class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12352c"/><path d="M9 16.5l5 5 9-11" fill="none" stroke="#a9dcc8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Al día</h1>
+
+      <form class="card" id="welcome" autocomplete="off" hidden>
+        <div class="card-head">
+          <h2>Te damos la bienvenida</h2>
+          <p>Organiza tus tareas, a solas o en equipo.</p>
+        </div>
+        <p class="kept" id="welcome-old" hidden></p>
+        <label class="field">¿Cómo te llamas?<input type="text" id="welcome-name" required maxlength="60"></label>
+        <fieldset class="field"><legend>Elige un color</legend><div class="swatches" id="welcome-color"></div></fieldset>
+        <button type="submit" class="primary">Empezar</button>
+        <p class="note">Tu perfil será Admin: podrás añadir a más personas.<br>¿Ya usabas Al día? <button type="button" class="link" id="welcome-import">Importar una copia</button></p>
+      </form>
+
+      <div class="card" id="picker" hidden>
+        <h2>¿Quién eres?</h2>
+        <ul class="profiles" id="profiles"></ul>
+        <p class="note">No hay contraseña: cualquiera que use este navegador puede entrar con cualquier perfil y ver sus datos.</p>
+      </div>
+    </section>
   </main>
-
-  <dialog class="dialog" id="task-dialog" aria-labelledby="task-dialog-title">
-    <form method="dialog">
-      <h2 id="task-dialog-title">Editar tarea</h2>
-      <label class="field">Título<input type="text" id="t-title" required maxlength="300"></label>
-      <label class="field">Notas<textarea id="t-notes" rows="3"></textarea></label>
-      <div class="field-row">
-        <label class="field">Proyecto<select id="t-project"></select></label>
-        <label class="field">Fecha límite<input type="date" id="t-due"></label>
-      </div>
-      <div class="quick-dates" id="t-quick"></div>
-      <fieldset class="field"><legend>Color</legend><div class="swatches" id="t-color"></div></fieldset>
-      <label class="toggle"><input type="checkbox" id="t-star"> Importante (aparece primero)</label>
-      <div class="dialog-foot">
-        <button type="button" class="danger" id="t-delete">Eliminar</button>
-        <button type="button" class="ghost" data-close>Cancelar</button>
-        <button type="submit" class="primary" value="save">Guardar</button>
-      </div>
-    </form>
-  </dialog>
 
   <dialog class="dialog" id="project-dialog" aria-labelledby="project-dialog-title">
     <form method="dialog">
       <h2 id="project-dialog-title"></h2>
-      <label class="field">Nombre<input type="text" id="p-name" required maxlength="60"></label>
-      <fieldset class="field"><legend>Color</legend><div class="swatches" id="p-color"></div></fieldset>
-      <div class="dialog-foot">
-        <button type="button" class="danger" id="p-delete">Eliminar proyecto</button>
+      <div class="project-body" id="p-body">
+        <label class="field">Nombre
+          <span class="field project-name">
+            <span class="project-preview" id="p-preview"></span>
+            <input type="text" id="p-name" required maxlength="60">
+          </span>
+        </label>
+        <fieldset class="field"><legend>Color</legend><div class="swatches" id="p-color"></div></fieldset>
+        <fieldset class="field"><legend>Icono</legend><div class="icon-options" id="p-icon"></div></fieldset>
+        <fieldset class="field" id="p-access">
+          <legend>Quién lo ve</legend>
+          <div id="p-people"></div>
+          <p id="p-alone" hidden>De momento, solo tú. Añade personas en Equipo para poder compartirlo.</p>
+        </fieldset>
+      </div>
+      <div class="dialog-foot" id="p-actions">
+        <button type="button" class="danger" id="p-delete">Eliminar</button>
         <button type="button" class="ghost" data-close>Cancelar</button>
         <button type="submit" class="primary" id="p-save" value="save"></button>
+      </div>
+      <div id="p-confirm" hidden>
+        <p id="p-confirm-text"></p>
+        <div class="dialog-foot">
+          <button type="button" class="ghost" id="p-keep" aria-describedby="p-confirm-text">No eliminar</button>
+          <button type="button" class="danger-solid" id="p-remove">Eliminar proyecto</button>
+        </div>
       </div>
     </form>
   </dialog>

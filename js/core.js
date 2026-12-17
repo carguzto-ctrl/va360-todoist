@@ -59,7 +59,7 @@ const Core = (() => {
     return `${date.getDate()} ${monthShort(iso)}${year}`;
   }
 
-  /* ---------- Entrada rápida: "Pagar la luz mañana #Casa !" ---------- */
+  /* ---------- Entrada rápida: "Pagar la luz mañana #Casa @Ana !" ---------- */
 
   // Sin tildes y en minúsculas, conservando la longitud para que los índices sigan valiendo.
   const fold = (s) =>
@@ -77,7 +77,7 @@ const Core = (() => {
   const WD_RE = WEEKDAYS.join('|');
 
   const DATE_RE = new RegExp(
-    '(?<![\\p{L}\\p{N}/#])' +
+    '(?<![\\p{L}\\p{N}/#@_-])' + // ni dentro de un #proyecto o un @nombre
       '(?:(?:para|hasta|antes de|antes del)\\s+)?(?:(?:el|este|proximo)\\s+)*' +
       '(?:' +
       '(?<pasado>pasado\\s+manana)|(?<manana>manana)|(?<hoy>hoy)|' +
@@ -135,9 +135,32 @@ const Core = (() => {
     return starts.length === 1 ? starts[0] : null;
   }
 
-  // skip: { due, project, star } → partes que el usuario ya fijó a mano y no se leen del texto.
-  // Devuelve { title, due?, project?: { id } | { name }, star? }.
-  function parse(input, { today, projects, skip = {} }) {
+  // Id de la única persona a la que se puede referir, o null. `me` es quien escribe: @yo.
+  function matchPerson(tag, users, me) {
+    const key = slug(tag);
+    const only = (list) => (list.length === 1 ? list[0].id : null);
+    const exact = users.filter((u) => slug(u.name) === key);
+    if (exact.length) return only(exact);
+    if (key === 'yo' && me) return me;
+    return key.length < 2 ? null : only(users.filter((u) => slug(u.name).startsWith(key)));
+  }
+
+  // @nombre como palabra suelta: ni un correo (ana@x.com) ni una dirección (@x.com).
+  const PERSON_RE = /(?<!\S)@(\p{L}[\p{L}\p{N}_-]*)(?![\p{L}\p{N}_-]|[.@/][\p{L}\p{N}])/gu;
+
+  // El último @nombre que sea de alguien; los demás se quedan como texto.
+  function findPerson(text, users, me) {
+    let found = null;
+    for (const m of text.matchAll(PERSON_RE)) {
+      const id = matchPerson(m[1], users, me);
+      if (id) found = { id, start: m.index, end: m.index + m[0].length };
+    }
+    return found;
+  }
+
+  // skip: { due, project, assignee, star } → partes que el usuario ya fijó a mano y no se leen del texto.
+  // Devuelve { title, due?, project?: { id } | { name }, assigneeId?, star? }.
+  function parse(input, { today, projects, users = [], me = null, skip = {} }) {
     const text = input.normalize('NFC');
     const out = {};
     const cuts = [];
@@ -155,6 +178,13 @@ const Core = (() => {
         const p = matchProject(m[1], projects);
         out.project = p ? { id: p.id } : { name: cap(m[1].replace(/_/g, ' ').trim()) };
         cuts.push({ start: m.index, end: m.index + m[0].length });
+      }
+    }
+    if (!skip.assignee) {
+      const p = findPerson(text, users, me);
+      if (p) {
+        out.assigneeId = p.id;
+        cuts.push(p);
       }
     }
     if (!skip.star) {
@@ -180,7 +210,8 @@ const Core = (() => {
   const colorOf = (task, projectsById) =>
     task.color || (task.projectId && projectsById.get(task.projectId)?.color) || null;
 
-  // ui: { view: 'today' | 'all' | 'done' | <id de proyecto>, day, color, q }
+  // ui: { view: 'today' | 'all' | 'mine' | 'done' | <id de proyecto>, day, color, q, me }
+  // me: id de quien mira, o null (entonces «Asignadas a mí» está vacía).
   function filterTasks(tasks, ui, projectsById, today) {
     const q = fold(ui.q || '').trim();
     return tasks.filter((t) => {
@@ -190,6 +221,8 @@ const Core = (() => {
         if (t.done) return false;
         if (ui.view === 'today') {
           if (!t.due || t.due > today) return false;
+        } else if (ui.view === 'mine') {
+          if (!ui.me || t.assigneeId !== ui.me) return false;
         } else if (ui.view !== 'all' && t.projectId !== ui.view) return false;
         if (ui.day && t.due !== ui.day) return false;
       }

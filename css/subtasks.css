@@ -1,0 +1,63 @@
+/* Subtareas: panel de la pantalla de la tarea e insignia de la lista. */
+
+.subtasks-progress { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font: 14px/1 var(--num); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.subtasks-bar { flex: 0 1 180px; height: 6px; border-radius: 3px; background: var(--sunken); overflow: hidden; }
+.subtasks-bar span { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width .2s ease-out; }
+.subtasks-none { color: var(--ink-2); }
+
+/* ---------- Filas ---------- */
+
+/* Las casillas quedan alineadas con el resto de la columna. */
+.subtasks-list, .subtask-new { margin: 0 0 0 -10px; }
+.subtasks-list { list-style: none; padding: 0; }
+.subtask { display: flex; align-items: flex-start; border-radius: 8px; }
+.subtask:hover, .subtask:focus-within { background: var(--surface); }
+.subtask:focus-visible { outline-offset: -2px; }
+.subtask .check { min-height: 40px; }
+.subtask .check[aria-checked='true'] { --c: var(--accent); }
+.subtask .check[aria-checked='true'] .i { color: var(--on-accent); }
+.subtask-title {
+  flex: 1;
+  min-width: 0;
+  margin: 2px 0;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+  resize: none;
+  field-sizing: content; /* crece con el texto */
+}
+/* Si el navegador no ajusta la altura al texto, la ajusta subtasks.js: sin barra de desplazamiento. */
+@supports not (field-sizing: content) {
+  .subtask-title { overflow: hidden; }
+}
+.subtask-title:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.subtask.done .subtask-title { color: var(--ink-2); text-decoration: line-through; }
+.subtask-remove { margin: 3px; opacity: 0; }
+.subtask:hover .subtask-remove, .subtask:focus-within .subtask-remove { opacity: 1; }
+@media (hover: none) {
+  .subtask-remove { opacity: 1; }
+}
+
+/* ---------- Añadir ---------- */
+
+.subtask-new { border-radius: 8px; }
+.subtask-new:focus-within { background: var(--surface); box-shadow: 0 0 0 2px var(--accent); }
+.subtask-new label { display: flex; align-items: center; color: var(--ink-2); cursor: text; }
+.subtask-new .i { width: 42px; }
+.subtask-new input { flex: 1; min-width: 0; min-height: 40px; padding: 0 8px; border: 0; background: none; outline: 0; color: var(--ink); }
+
+/* ---------- Insignia ---------- */
+
+.subtasks-badge { display: inline-flex; align-items: center; gap: 4px; flex: none; font: 14px/1 var(--num); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.subtasks-badge .i { width: 13px; height: 13px; }
+
+@media (max-width: 760px) {
+  .subtask .check, .subtask-new input { min-height: 44px; }
+  .subtask-title { margin: 4px 0; }
+  .subtask-remove { width: 38px; height: 38px; }
+  /* 16px evita que iOS haga zoom al enfocar */
+  .subtask-title, .subtask-new input { font-size: 16px; }
+}

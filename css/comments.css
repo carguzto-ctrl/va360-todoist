@@ -1,0 +1,62 @@
+/* Comentarios: el panel de la pantalla de la tarea y la cuenta de cada fila. */
+
+.comments { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.comment-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.comment-list:empty { display: none; }
+.comment-empty { font-size: 14px; color: var(--ink-2); }
+
+.comment { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--r); background: var(--surface); }
+.comment-body { flex: 1; min-width: 0; }
+.comment-head { display: flex; gap: 8px; min-height: 28px; }
+.comment-meta { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 8px; font-size: 13px; color: var(--ink-2); }
+.comment-author { min-width: 0; font-size: 15px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+/* Los botones ocupan más de lo que mide la línea, sin hacerla más alta. */
+.comment-actions { flex: none; display: flex; margin: -3px -8px -3px 0; }
+.comment-text { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-text a { color: var(--accent); text-underline-offset: 2px; }
+
+/* ---------- Escribir y editar ---------- */
+
+.comment-new { display: flex; gap: 10px; padding: 6px 14px 0; }
+.comment-form { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.comment-form textarea {
+  width: 100%;
+  min-height: 42px;
+  max-height: 50vh;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  resize: none;
+  field-sizing: content; /* crece con el texto */
+}
+.comment-form textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+/* Si el navegador no ajusta la altura al texto, que se pueda estirar a mano. */
+@supports not (field-sizing: content) {
+  .comment-form textarea { min-height: 84px; resize: vertical; }
+}
+.comment .comment-form { margin-top: 8px; }
+.comment .comment-form textarea { background: var(--bg); }
+.comment-new > :first-child { margin-top: 7px; }
+.comment-form-foot { display: flex; justify-content: flex-end; gap: 6px; }
+.comment-form .primary:disabled { opacity: .5; filter: none; cursor: default; }
+
+/* Solo para lectores de pantalla. Se coloca respecto a .comments: si no, alargaría la página. */
+.comment-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Cuenta en la fila de la lista ---------- */
+
+.comment-count { flex: none; display: inline-flex; align-items: center; gap: 5px; font: 14px/1 var(--num); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.comment-count .i { width: 15px; height: 15px; }
+
+/* ---------- Móvil y pantallas táctiles ---------- */
+
+@media (pointer: coarse) {
+  .comment-actions { margin: -8px -12px -8px 0; }
+  .comment-actions .icon-btn { width: 44px; height: 44px; }
+}
+@media (max-width: 760px) {
+  .comment { padding: 12px; }
+  .comment-new { padding-inline: 0; }
+  .comment-form textarea { font-size: 16px; } /* evita que iOS haga zoom al enfocar */
+}

@@ -1,0 +1,85 @@
+/* Pantalla de una tarea: a la izquierda lo que se escribe, a la derecha sus propiedades. */
+
+#task-screen { max-width: 1040px; }
+
+.task-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px -12px; }
+.task-head .back { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.task-head .back:hover { color: var(--ink); }
+.task-head .danger { margin: 0; }
+
+.task-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-areas: 'main side' 'panels side';
+  grid-template-rows: auto 1fr;
+  gap: 24px 32px;
+  align-items: start;
+}
+.task-main { grid-area: main; display: flex; flex-direction: column; gap: 16px; }
+.task-side { grid-area: side; display: flex; flex-direction: column; gap: 20px; padding: 18px; border-radius: var(--r); background: var(--surface); }
+#task-panels { grid-area: panels; }
+
+/* ---------- Título y notas ---------- */
+
+.task-title { display: flex; align-items: flex-start; margin-left: -10px; }
+.task-title .check span { width: 24px; height: 24px; }
+.task-title textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: 600 26px/1.22 var(--num);
+  resize: none;
+  field-sizing: content; /* crece con el texto */
+}
+.task-title textarea:hover:enabled { background: var(--sunken); }
+.task-title textarea:focus { background: var(--surface); outline: 2px solid var(--accent); outline-offset: 0; }
+.task-title.done textarea { color: var(--ink-2); text-decoration: line-through; }
+.task-main .field > textarea { min-height: 120px; max-height: 60vh; padding: 12px 14px; background: var(--surface); field-sizing: content; }
+/* Si el navegador no ajusta la altura al texto, que se pueda estirar a mano. */
+@supports not (field-sizing: content) {
+  .task-title textarea { min-height: 76px; resize: vertical; }
+}
+
+/* ---------- Propiedades ---------- */
+
+.task-project { display: flex; align-items: center; gap: 9px; }
+#task-project-mark { display: flex; }
+#task-project-mark:empty { display: none; }
+.task-project select, .task-side .field > input { flex: 1; min-width: 0; width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 15px; color: var(--ink); }
+.task-side .quick-dates { margin-top: 5px; }
+.task-side .quick-dates button { color: var(--ink); }
+/* Las diez muestras, en una línea. */
+.task-side .swatches { gap: 0; }
+.task-side .swatch { width: 26px; }
+.task-hint { font-size: 13px; color: var(--ink-2); }
+
+/* Sin permiso para editar se lee igual de bien. */
+:is(.task-title textarea, .field > textarea, .field > input, .task-project select):disabled { opacity: 1; -webkit-text-fill-color: currentColor; cursor: default; }
+#task-screen .swatch:has(:disabled:not(:checked)) { opacity: .3; }
+#task-screen .swatch:has(:disabled) { pointer-events: none; }
+
+/* ---------- Paneles (subtareas, comentarios, adjuntos…) ---------- */
+
+.task-panels { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.task-panels:empty { display: none; }
+.panel { min-width: 0; }
+.panel-title { margin-bottom: 8px; font: 600 16px/1.2 var(--num); }
+/* En la columna de propiedades, como la etiqueta de un campo. */
+.task-side .task-panels { gap: 20px; }
+.task-side .panel-title { margin-bottom: 5px; font: 13px/1.45 var(--body); color: var(--ink-2); }
+
+/* ---------- Móvil ---------- */
+
+@media (max-width: 900px) {
+  .task-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'side' 'panels'; grid-template-rows: none; }
+}
+@media (max-width: 760px) {
+  .task-head { margin-left: -8px; }
+  .task-side .swatch { width: 31px; }
+  .task-title textarea { font-size: 22px; }
+  /* 16px evita que iOS haga zoom al enfocar */
+  .task-main .field > textarea, .task-project select, .task-side .field > input { font-size: 16px; }
+}
