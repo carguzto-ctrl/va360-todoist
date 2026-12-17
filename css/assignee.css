@@ -1,1 +1,20 @@
 /* Persona asignada a una tarea. */
+
+/* ---------- Entrada rápida ---------- */
+
+.composer-notice { padding: 0 10px; font-size: 13px; color: var(--late); overflow-wrap: anywhere; }
+.composer-notice:not(:empty) { padding-top: 4px; }
+@media (max-width: 760px) {
+  .composer:not(.opened) .composer-notice { display: none; }
+}
+
+/* ---------- Pantalla de la tarea ---------- */
+
+.assignee { display: flex; flex-direction: column; gap: 6px; }
+.assignee-line { display: flex; align-items: center; gap: 9px; }
+.assignee-face { display: flex; }
+.assignee-face:empty { display: none; }
+.assignee select { flex: 1; min-width: 0; width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 15px; color: var(--ink); }
+.assignee select:disabled { opacity: 1; -webkit-text-fill-color: currentColor; cursor: default; }
+.assignee-take { align-self: flex-start; padding: 5px 11px; border-radius: 14px; background: var(--sunken); font-size: 13px; color: var(--ink); } /* como las fechas rápidas */
+.assignee-take:hover { background: var(--line); }

@@ -18,6 +18,13 @@ const Sidebar = (() => {
     id: 'all', label: 'Todas', title: 'Todas las tareas', order: 20,
     count: (open) => open.length,
   });
+  // Solo con sesión: sin usuarios no hay a quién asignar.
+  addView({
+    id: 'mine', label: 'Asignadas a mí', order: 30,
+    shown: () => Boolean(App.ui.me),
+    count: (open) => open.filter((t) => t.assigneeId === App.ui.me).length,
+    empty: ['Nada pendiente para ti', 'Aquí verás las tareas que te asignen.'],
+  });
   addView({
     id: 'done', label: 'Completadas', order: 90,
     count: () => 0,
@@ -49,7 +56,9 @@ const Sidebar = (() => {
     // Se redibuja entera: conserva el foco de teclado.
     const focused = document.activeElement?.closest?.('.nav-item')?.dataset.view;
     $('#views').replaceChildren(
-      ...App.views.map((v) => item(v.id, v.label, v.count(open), { alert: v.alert?.(open) }))
+      ...App.views
+        .filter((v) => !v.shown || v.shown())
+        .map((v) => item(v.id, v.label, v.count(open), { alert: v.alert?.(open) }))
     );
     $('#projects').replaceChildren(
       ...projects.map((p) => item(p.id, p.name, perProject.get(p.id), { mark: ProjectMark.mark(p) }))
