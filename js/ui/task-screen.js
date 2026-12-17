@@ -56,7 +56,13 @@ const TaskScreen = (() => {
     const t = current();
     if (!t || !App.can('task.edit', t)) return;
     const changed = Object.entries(changes).filter(([key, value]) => t[key] !== value);
-    if (changed.length) App.change(() => Store.updateTask(t.id, Object.fromEntries(changed)));
+    if (!changed.length) return;
+    const result = App.change(() => Store.updateTask(t.id, Object.fromEntries(changed)));
+    // Sin proyecto, una tarea solo la ven quien la creó, la persona asignada y los Admin. El router
+    // vuelve a la lista; que se pueda deshacer.
+    if (result && !App.task(t.id)) {
+      App.toast(`Ya no ves «${t.title}»: sin proyecto, solo la ven quien la creó, la persona asignada y los Admin`, result.undo);
+    }
   }
 
   // Título y notas se guardan al salir del campo o tras una pausa al escribir.
