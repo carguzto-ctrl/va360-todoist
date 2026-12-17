@@ -86,9 +86,13 @@ const { suite, test, ok, equal, throws, rejects } = (() => {
       return;
     }
 
+    // ?solo=texto: solo las pruebas cuyo nombre lo contiene, como «?solo=Store: crear».
+    const only = new URLSearchParams(location.search).get('solo');
+    const chosen = only ? tests.filter((t) => t.name.toLowerCase().includes(only.toLowerCase())) : tests;
+
     let failures = 0;
     clearStorage();
-    for (const { name, fn } of tests) {
+    for (const { name, fn } of chosen) {
       try {
         await limited(Promise.resolve().then(fn));
         print(`OK ${name}`);
@@ -98,7 +102,7 @@ const { suite, test, ok, equal, throws, rejects } = (() => {
       }
     }
     clearStorage();
-    const summary = `${tests.length} pruebas, ${failures} fallos`;
+    const summary = `${chosen.length} pruebas, ${failures} fallos`;
     print(summary, failures > 0);
     document.title = `${failures ? '✗' : '✓'} ${summary}`;
   }
