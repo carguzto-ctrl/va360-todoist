@@ -13,6 +13,7 @@ const createStore = ({ repository, session, files, cleanDelay = 10000 }) => {
   let state = Model.empty();
   let loaded = false;
   let readable = false; // los últimos datos guardados se leyeron bien
+  let writable = true; // guardar no puede pisar datos que no se han podido leer
   let problem = null; // mensaje para el usuario si no se puede leer o guardar
   const listeners = new Set();
 
@@ -27,10 +28,19 @@ const createStore = ({ repository, session, files, cleanDelay = 10000 }) => {
       state = await repository.load();
       if (!readable) problem = null; // antes no se podían leer y ahora sí
       readable = true;
+      writable = true;
     } catch (err) {
-      state = Model.empty();
+      if (readable) {
+        // Falló leer un cambio de otra pestaña: se sigue mostrando lo último que se leyó, y no se guarda
+        // nada, porque se escribiría encima de ese cambio.
+        writable = false;
+        problem = `${err.message} Recarga la página: hasta entonces no se guardará ningún cambio.`;
+      } else {
+        state = Model.empty();
+        writable = err.kept === true;
+        problem = err.message;
+      }
       readable = false;
-      problem = err.message;
     }
     loaded = true;
     closeStaleSession();
@@ -68,6 +78,7 @@ const createStore = ({ repository, session, files, cleanDelay = 10000 }) => {
   // El único sitio donde cambia el estado: aplica los cambios (ver Model.withChanges), guarda y avisa.
   function apply(requested) {
     if (!loaded) throw new Error('Los datos todavía se están cargando.');
+    if (!writable) throw new Error(problem);
     const before = state;
     const requestedState = Model.withChanges(before, requested);
     const fixes = repairs(requestedState);

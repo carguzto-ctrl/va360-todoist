@@ -5,6 +5,8 @@
 //   save(changes, state) promesa; recibe los cambios y el estado resultante, y usa lo que le convenga
 //   subscribe(fn)        avisa cuando los datos cambian desde fuera (aquí, otra pestaña)
 // Además, `damaged` dice si hay una copia de datos ilegibles pendiente de recuperar.
+// Un error de load() con `kept: true` indica que guardar encima no pierde nada: los datos ilegibles
+// quedaron copiados aparte, o el navegador no deja guardar.
 const createRepository = (prefix) => {
   const KEY = `${prefix}:v2`;
   const OLD_KEY = `${prefix}:v1`; // primera versión: se lee una vez para migrar y no se toca nunca
@@ -12,7 +14,9 @@ const createRepository = (prefix) => {
 
   const backupsOf = (key) => Object.keys(localStorage).filter((k) => k.startsWith(`${key}:danado-`));
 
-  // Guarda aparte unos datos ilegibles y devuelve el mensaje que los explica.
+  const failure = (message, kept) => Object.assign(new Error(message), { kept });
+
+  // Guarda aparte unos datos ilegibles y devuelve el error que lo explica.
   function rescue(key, raw) {
     try {
       // Al recargar sin haber cambiado nada, la copia ya está hecha.
@@ -21,10 +25,10 @@ const createRepository = (prefix) => {
         backup = `${key}:danado-${Date.now()}`;
         localStorage.setItem(backup, raw);
       }
-      return `No se pudieron leer tus tareas guardadas. Los datos originales siguen en este navegador como «${backup}».`;
+      return failure(`No se pudieron leer tus tareas guardadas. Los datos originales siguen en este navegador como «${backup}».`, true);
     } catch (err) {
       console.error(err);
-      return 'No se pudieron leer tus tareas guardadas. No añadas nada todavía: se sobrescribirían.';
+      return failure('No se pudieron leer tus tareas guardadas. No se guardará nada para no sobrescribirlas.', false);
     }
   }
 
@@ -39,7 +43,7 @@ const createRepository = (prefix) => {
       }
     } catch (err) {
       console.error(err);
-      throw new Error('Este navegador no permite guardar datos: los cambios se perderán al cerrar la página.');
+      throw failure('Este navegador no permite guardar datos: los cambios se perderán al cerrar la página.', true);
     }
     if (!raw) return Model.empty();
 
@@ -48,7 +52,7 @@ const createRepository = (prefix) => {
       state = Model.clean(JSON.parse(raw));
     } catch (err) {
       console.error(err);
-      throw new Error(rescue(key, raw));
+      throw rescue(key, raw);
     }
     if (key === OLD_KEY) {
       try {

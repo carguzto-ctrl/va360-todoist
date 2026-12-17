@@ -92,10 +92,16 @@ test('avisa si no se puede guardar y deja de avisar cuando se puede', async () =
 });
 
 test('si no se pueden leer los datos, arranca vacía y con un aviso', async () => {
-  const store = await storeWith({ load: async () => { throw new Error('Este navegador no permite guardar datos'); } });
+  const failing = (kept) => storeWith({
+    load: async () => { throw Object.assign(new Error('Este navegador no permite guardar datos'), { kept }); },
+  });
+  const store = await failing(true);
   ok(/no permite guardar/.test(store.problem));
   store.addTask({ title: 'Una' });
   equal(store.state.tasks.length, 1);
+  // Si el repositorio no dice que guardar encima es seguro, no se guarda.
+  const blocked = await failing(undefined);
+  throws(() => blocked.addTask({ title: 'Otra' }), /no permite guardar/);
 });
 
 test('antes de leer los datos no se puede cambiar nada', async () => {
@@ -130,4 +136,33 @@ test('se entera de los cambios de otra pestaña', async () => {
   equal(calls, 1);
   await app.fromOtherTab('ui', '{}');
   equal(calls, 1, 'lo que no son datos no cuenta');
+});
+
+test('si falla leer un cambio de otra pestaña, se conserva lo que hay y no se guarda encima', async () => {
+  const app = await newApp({ saved: OLD_DATA });
+  await app.fromOtherTab('v2', '{roto');
+  equal(ids(app.store.state.tasks), ['t1'], 'sigue mostrando lo último que se leyó');
+  ok(/Recarga la página/.test(app.store.problem), app.store.problem);
+  throws(() => app.store.addTask({ title: 'Nueva' }), /Recarga la página/);
+  equal(app.stored(), '{roto', 'no escribe encima');
+  await app.fromOtherTab('v2', OLD_DATA);
+  equal(app.store.problem, null);
+  app.store.addTask({ title: 'Ya se puede' });
+  equal(JSON.parse(app.stored()).tasks.length, 2);
+});
+
+test('si no se pueden apartar unos datos ilegibles, no se guarda nada encima', async () => {
+  const setItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (key, value) {
+    if (key.includes(':danado-')) throw new Error('Sin espacio');
+    return setItem.call(this, key, value);
+  };
+  let app;
+  try {
+    app = await newApp({ saved: '{roto' });
+  } finally {
+    Storage.prototype.setItem = setItem;
+  }
+  throws(() => app.store.addTask({ title: 'Nueva' }), /No se guardará nada/);
+  equal(app.stored(), '{roto');
 });
