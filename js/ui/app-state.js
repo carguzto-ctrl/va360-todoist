@@ -17,6 +17,7 @@ const App = (() => {
 
   // { id, label, title?, order?, count(open), alert?(open), empty? }. Además de estas, cada proyecto es una vista.
   // open: las tareas pendientes. alert: aviso que resalta la cuenta. empty: [título, texto] si no hay nada.
+  // shown?(): si se ofrece ahora; sin ella, siempre. Si deja de ofrecerse estando abierta, se vuelve a Todas.
   const views = [];
   function addView(view) {
     views.push({ order: 50, ...view });
@@ -28,6 +29,8 @@ const App = (() => {
   const UI_KEY = `${Model.PREFIX}:ui`;
   const PAGE = 150; // filas que se dibujan de una vez: la velocidad no depende del total de tareas
   const ui = { view: 'all', group: 'date', day: null, color: null, q: '', limit: PAGE };
+  // Quién mira (id o null): Core.filterTasks lo necesita para la vista «Asignadas a mí».
+  Object.defineProperty(ui, 'me', { enumerable: true, get: () => Session.user?.id ?? null });
   let today = Core.todayISO();
 
   try {
@@ -48,7 +51,7 @@ const App = (() => {
     render();
   }
 
-  const currentView = () => views.find((v) => v.id === ui.view);
+  const currentView = () => views.find((v) => v.id === ui.view && (!v.shown || v.shown()));
   const currentProject = () => project(ui.view);
 
   // Abre una vista de la lista, desde cualquier pantalla.
