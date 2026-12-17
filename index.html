@@ -208,12 +208,32 @@
   <dialog class="dialog" id="project-dialog" aria-labelledby="project-dialog-title">
     <form method="dialog">
       <h2 id="project-dialog-title"></h2>
-      <label class="field">Nombre<input type="text" id="p-name" required maxlength="60"></label>
-      <fieldset class="field"><legend>Color</legend><div class="swatches" id="p-color"></div></fieldset>
-      <div class="dialog-foot">
-        <button type="button" class="danger" id="p-delete">Eliminar proyecto</button>
+      <div class="project-body" id="p-body">
+        <label class="field">Nombre
+          <span class="field project-name">
+            <span class="project-preview" id="p-preview"></span>
+            <input type="text" id="p-name" required maxlength="60">
+          </span>
+        </label>
+        <fieldset class="field"><legend>Color</legend><div class="swatches" id="p-color"></div></fieldset>
+        <fieldset class="field"><legend>Icono</legend><div class="icon-options" id="p-icon"></div></fieldset>
+        <fieldset class="field" id="p-access">
+          <legend>Quién lo ve</legend>
+          <div id="p-people"></div>
+          <p id="p-alone" hidden>De momento, solo tú. Añade personas en Equipo para poder compartirlo.</p>
+        </fieldset>
+      </div>
+      <div class="dialog-foot" id="p-actions">
+        <button type="button" class="danger" id="p-delete">Eliminar</button>
         <button type="button" class="ghost" data-close>Cancelar</button>
         <button type="submit" class="primary" id="p-save" value="save"></button>
+      </div>
+      <div id="p-confirm" hidden>
+        <p id="p-confirm-text"></p>
+        <div class="dialog-foot">
+          <button type="button" class="ghost" id="p-keep" aria-describedby="p-confirm-text">No eliminar</button>
+          <button type="button" class="danger-solid" id="p-remove">Eliminar proyecto</button>
+        </div>
       </div>
     </form>
   </dialog>

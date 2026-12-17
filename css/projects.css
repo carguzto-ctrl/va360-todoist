@@ -1,1 +1,68 @@
-/* Iconos de los proyectos. */
+/* Iconos de los proyectos y ventana para editarlos. */
+
+/* ---------- Icono o punto junto al nombre ---------- */
+
+/* El mismo hueco para ambos: así los nombres quedan alineados. */
+.project-mark { display: inline-grid; place-items: center; flex: none; width: 16px; }
+/* Un trazo fino se ve menos que un punto: el color se aparta del fondo para que se lea. */
+.project-mark .i { color: light-dark(color-mix(in oklab, var(--c) 80%, black), color-mix(in oklab, var(--c) 80%, white)); }
+.side .project-mark .i { color: color-mix(in oklab, var(--c) 70%, white); }
+.tag .project-mark { width: 14px; }
+.tag .project-mark .i { width: 14px; height: 14px; }
+.title .project-mark { width: auto; } /* aquí no hay otros nombres con los que alinearse */
+.title .project-mark .i { width: 22px; height: 22px; }
+
+/* ---------- Ventana: el contenido se desplaza y los botones quedan siempre a mano ---------- */
+
+#project-dialog { max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow: hidden; }
+#project-dialog[open] { display: flex; }
+#project-dialog form { flex: 1; min-width: 0; min-height: 0; padding: 0; gap: 0; }
+#project-dialog h2 { padding: 22px 22px 14px; }
+.project-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 4px 22px 18px; }
+.project-body[inert] { opacity: .45; }
+#p-actions, #p-confirm { margin: 0; padding: 12px 22px 16px; border-top: 1px solid var(--line); }
+#p-confirm .dialog-foot { margin-top: 12px; }
+.danger-solid { padding: 8px 16px; border-radius: 8px; background: var(--late); color: light-dark(#fff, #2a0603); font-weight: 600; }
+.danger-solid:hover { filter: brightness(1.1); }
+
+.project-name { flex-direction: row; gap: 8px; }
+.project-preview { width: 40px; height: 40px; display: grid; place-items: center; flex: none; border-radius: 8px; background: var(--sunken); }
+.project-preview .project-mark { width: auto; }
+.project-preview .i { width: 22px; height: 22px; }
+.project-preview .dot { width: 14px; height: 14px; }
+
+/* ---------- Elegir el icono ---------- */
+
+.icon-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 2px; margin: 0 -8px; }
+.icon-option { position: relative; display: grid; place-items: center; height: 38px; cursor: pointer; color: var(--ink-2); }
+.icon-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.icon-option span:not(.dot) { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; }
+.icon-option .i { width: 20px; height: 20px; stroke-width: 1.5; }
+.icon-option:hover > span { background: var(--sunken); color: var(--ink); }
+.icon-option input:checked + span { background: color-mix(in srgb, var(--c) 22%, var(--surface)); box-shadow: inset 0 0 0 2px var(--c); color: var(--ink); }
+.icon-option input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- Quién lo ve ---------- */
+
+.person { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 4px 8px; margin: 0 -8px; border-radius: 8px; font-size: 15px; color: var(--ink); cursor: pointer; }
+.person:hover { background: var(--sunken); }
+.person.locked { cursor: default; background: none; }
+.person input { width: 17px; height: 17px; margin: 0; flex: none; accent-color: var(--accent); }
+.person > span:has(.avatar) { display: flex; }
+.person-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person-role { flex: none; font-size: 13px; color: var(--ink-2); }
+
+/* ---------- Móvil ---------- */
+
+@media (max-width: 760px) {
+  /* 16px evita que iOS haga zoom al enfocar */
+  #project-dialog .field > input { font-size: 16px; }
+  .icon-options { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); }
+  .icon-option { height: 42px; }
+  #project-dialog .swatches { gap: 0; } /* los nueve colores, en una línea */
+  #project-dialog .swatch { width: 32px; }
+  /* El motivo no cabe al lado del nombre: va debajo. */
+  .person { flex-wrap: wrap; gap: 0 10px; }
+  .person-name { flex-basis: calc(100% - 90px); }
+  .person-role { flex-basis: 100%; padding-left: 65px; margin-top: -6px; }
+}
