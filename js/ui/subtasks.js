@@ -5,6 +5,12 @@
   const MAX_TITLE = 300; // como el de una tarea
 
   const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
+
+  // Donde el navegador no ajusta solo la altura del título al texto (field-sizing), se ajusta aquí.
+  const fit = CSS.supports('field-sizing', 'content') ? () => {} : (box) => {
+    box.style.height = 'auto';
+    box.style.height = `${box.scrollHeight}px`;
+  };
   function progressOf(taskId) {
     const all = Store.subtasksOf(taskId);
     return { done: all.filter((s) => s.done).length, total: all.length };
@@ -16,6 +22,11 @@
   function createRow(editable, onremove) {
     let subtask;
     let dirty = false; // hay un título a medio escribir
+    // Escape vuelve al título de antes de editar, aunque entre tanto se guardara algo a medias (pausa al
+    // escribir, cambio de pestaña…). Solo si lo guardado es lo de aquí: un cambio llegado de fuera se respeta.
+    let before = '';
+    let mine = null; // lo último que guardó esta fila mientras se editaba
+    let unfitted = true; // falta ajustar la altura del título (ver fit)
 
     const check = el('button', {
       type: 'button', class: 'check', role: 'checkbox', disabled: !editable,
@@ -25,11 +36,19 @@
 
     const title = !editable ? el('span', { class: 'subtask-title' }) : el('textarea', {
       class: 'subtask-title', rows: 1, maxlength: MAX_TITLE, enterkeyhint: 'done', 'aria-label': 'Título de la subtarea',
-      oninput: () => { dirty = true; },
+      oninput: () => {
+        if (!dirty && mine === null) before = subtask.title; // empieza a editarse
+        dirty = true;
+        fit(title);
+      },
       onkeydown: (e) => {
         if (e.isComposing || !['Enter', 'Escape'].includes(e.key)) return;
         e.preventDefault();
-        if (e.key === 'Escape') dirty = false;
+        if (e.key === 'Escape') {
+          title.value = mine !== null && subtask.title === mine ? before : subtask.title;
+          dirty = title.value !== subtask.title;
+          fit(title);
+        }
         node.focus(); // al salir del campo se guarda o, si no hay nada que guardar, vuelve el título
       },
     });
@@ -53,11 +72,20 @@
       }
       remove.setAttribute('aria-label', `Eliminar: ${subtask.title}`);
       const busy = dirty || title === document.activeElement;
-      if (!busy && title.value !== subtask.title) title.value = subtask.title;
+      if (!busy && title.value !== subtask.title) {
+        title.value = subtask.title;
+        unfitted = true;
+      }
     }
 
     return {
       node,
+      // Con la fila ya visible: antes no hay altura que medir.
+      fit() {
+        if (!editable || !unfitted) return;
+        unfitted = false;
+        fit(title);
+      },
       update(next) {
         subtask = next;
         paint();
@@ -65,7 +93,9 @@
       save() {
         const text = dirty && oneLine(title.value);
         dirty = false;
-        if (text) App.change(() => Store.updateSubtask(subtask.id, { title: text })); // vacío: se queda el anterior
+        // Vacío: se queda el anterior.
+        if (text && App.change(() => Store.updateSubtask(subtask.id, { title: text }))) mine = subtask.title;
+        if (title !== document.activeElement) mine = null; // se dejó el campo: termina la edición
         paint();
       },
     };
@@ -100,7 +130,7 @@
         addWritten();
       },
     }, el('label', {}, icon('plus'), box));
-    const node = el('div', { class: 'subtasks' }, progress, list, none, form);
+    const node = el('div', { class: 'subtasks', tabindex: -1 }, progress, list, none, form);
 
     /* Añadir */
 
@@ -108,9 +138,10 @@
     function add(text) {
       const titles = text.split(/[\r\n]+/).map((line) => oneLine(line).slice(0, MAX_TITLE)).filter(Boolean);
       const added = App.attempt(() => titles.map((title) => Store.addSubtask(taskId, { title })));
-      if (!added) return; // lo escrito se queda en el campo
+      if (!added) return false; // lo escrito se queda en el campo
       box.value = '';
-      box.scrollIntoView({ block: 'nearest' });
+      if (box === document.activeElement) box.scrollIntoView({ block: 'nearest' });
+      return true;
     }
 
     const addWritten = () => canEdit() && box.value.trim() && add(box.value);
@@ -119,7 +150,8 @@
       const pasted = e.clipboardData.getData('text');
       if (!/[\r\n]/.test(pasted.trim())) return;
       e.preventDefault();
-      add(box.value.slice(0, box.selectionStart) + pasted + box.value.slice(box.selectionEnd));
+      const text = box.value.slice(0, box.selectionStart) + pasted + box.value.slice(box.selectionEnd);
+      if (!add(text)) box.value = oneLine(text); // si no se pudo, lo pegado no se pierde
     }
 
     /* Eliminar */
@@ -139,7 +171,7 @@
       if (at < 0 || nodes.includes(old[at])) return;
       const next = [...old.slice(at + 1), ...old.slice(0, at).reverse()].find((n) => nodes.includes(n));
       const removing = focus.matches('.subtask-remove') && next?.querySelector('.subtask-remove');
-      (removing || next || box).focus();
+      (removing || next || (editable ? box : node)).focus(); // sin permiso, «Añadir» se oculta
     }
 
     /* Dibujo */
@@ -168,13 +200,17 @@
       progress.hidden = list.hidden = !total;
       none.hidden = editable || total > 0;
       form.hidden = !editable;
+      rows.forEach((row) => row.fit());
     }
 
     function save() {
-      if (canEdit()) rows.forEach((row) => row.save());
+      if (!canEdit()) return;
+      rows.forEach((row) => row.save());
+      // También lo escrito en «Añadir» sin confirmar, salvo que se siga en ello al cambiar de ventana. Si la
+      // página se oculta (en el móvil, al cambiar de aplicación), se guarda igual: puede que no vuelva.
+      if (box !== document.activeElement || document.hidden) addWritten();
     }
 
-    // Lo escrito en «Añadir» y sin confirmar tampoco se pierde al irse.
     window.addEventListener('pagehide', addWritten);
     function destroy() {
       window.removeEventListener('pagehide', addWritten);

@@ -29,6 +29,10 @@
   resize: none;
   field-sizing: content; /* crece con el texto */
 }
+/* Si el navegador no ajusta la altura al texto, la ajusta subtasks.js: sin barra de desplazamiento. */
+@supports not (field-sizing: content) {
+  .subtask-title { overflow: hidden; }
+}
 .subtask-title:focus { outline: 2px solid var(--accent); outline-offset: 0; }
 .subtask.done .subtask-title { color: var(--ink-2); text-decoration: line-through; }
 .subtask-remove { margin: 3px; opacity: 0; }
