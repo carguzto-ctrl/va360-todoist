@@ -21,7 +21,8 @@ const TaskScreen = (() => {
 
   /* ---------- Paneles ---------- */
 
-  // { id, title, order?, aside?, mount(taskId) → { node, update(), destroy?() } o null }
+  // { id, title, order?, aside?, mount(taskId) → { node, update(), save?(), destroy?() } o null }
+  // save(): guardar ya lo que se esté escribiendo.
   const panels = [];
   let mounted = []; // los de la tarea abierta
 
@@ -72,6 +73,7 @@ const TaskScreen = (() => {
     if (dirty.has(notesBox)) changes.notes = notesBox.value.trim();
     dirty.clear();
     save(changes);
+    for (const panel of mounted) panel.save?.();
   }
 
   for (const box of [titleBox, notesBox]) {
